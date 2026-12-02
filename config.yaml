@@ -1,0 +1,97 @@
+# PokeWatch: what's officially known about an upcoming Pokémon TCG set, what's only
+# reported, and what's still a leak.
+
+set:
+  name: "Mega Evolution—Flowing Fists"
+  short: "Flowing Fists"
+  code: "FLO"
+  number: "ME07"
+  japanese: "Aura Seeker"
+  # Words that mean a page or sentence is about this set (checked case- and accent-insensitively).
+  mentions: ["flowing fists", "aura seeker", "\\bme07\\b", "\\bflo\\b", "\\bm7\\b", "ハドウシーカー"]
+  # Other sets' names. A card named right next to one of these is from that set, not this one.
+  other_sets: ["delta reign", "phantasmal flames", "ascended heroes", "perfect order", "30th celebration",
+               "chaos rising", "mega evolution base", "journey together", "destined rivals", "black bolt",
+               "white flare", "prismatic evolutions", "surging sparks", "furious fists", "special deck set",
+               "mega x mega parade", "high class pack", "valentine", "deck set", "battle deck", "starter deck",
+               "premium collection"]
+
+watch_since: "2026-08-01"
+
+# Who is speaking. The tier decides how much a claim counts:
+#   official_en  The Pokémon Company International (English): counts as official.
+#   official_jp  The Pokémon Company in Japan: the card exists, the English version is expected.
+#   press        Pokémon TCG news sites.
+#   tracker      Card-list and set-guide sites (they compile from the others).
+#   community    Reddit, X, forums, YouTube: a claim only here is treated as a leak or rumor.
+sources:
+  official_en: ["pokemon.com", "play.pokemon.com", "pokemon.co.uk", "press.pokemon.com", "tcg.pokemon.com"]
+  official_jp: ["pokemon-card.com", "pokemon.co.jp"]
+  press: ["pokebeach.com", "pokeguardian.com", "icv2.com", "dexerto.com", "wargamer.com", "dotesports.com",
+          "cgmagonline.com", "serebii.net", "polygon.com", "ign.com", "gamerant.com", "thegamer.com",
+          "nintendolife.com", "justpushstart.com"]
+  tracker: ["pokecottage.com", "tcgwatchtower.com", "billsarchive.com", "tcgcollector.com", "dittobase.com",
+            "cardrake.com", "limitlesstcg.com", "pkmncards.com", "bulbapedia.bulbagarden.net", "pokellector.com",
+            "pricecharting.com", "tcgplayer.com"]
+  community: ["reddit.com", "x.com", "twitter.com", "youtube.com", "tiktok.com", "bulbagarden.net",
+              "pokebeach.com/forums", "discord.com", "threads.net", "bsky.app"]
+
+# Search lanes. Each lane is one Telem session (its own sub-agent timeline in Observe), one
+# batched search per run, limited to that lane's domains.
+lanes:
+  - key: official
+    domains_from: [official_en, official_jp]
+    queries: ["Flowing Fists", "Mega Lucario Z ex", "Aura Seeker"]
+  - key: press
+    domains_from: [press]
+    queries: ["Flowing Fists card reveal", "Flowing Fists release date", "Aura Seeker English cards"]
+  - key: trackers
+    domains_from: [tracker]
+    queries: ["Flowing Fists card list", "Flowing Fists set guide"]
+  - key: community
+    domains_from: [community]
+    queries: ["Flowing Fists leak", "Flowing Fists cards revealed", "Aura Seeker leak English"]
+
+# Pages re-read live on every run (card lists change as reveals come in). Search adds
+# more pages about the set automatically; these are the ones always read.
+pages:
+  - https://pokecottage.com/sets/flowing-fists-card-list
+  - https://tcgwatchtower.com/pokemon/sets/mega-evolution/flowing-fists/cards
+  - https://billsarchive.com/flowing-fists.html
+  - https://www.dittobase.com/tcg/events/flowing-fists-release
+  - https://www.cardrake.com/expansions/me07
+
+# Monitor agents: run on Telem's side on a schedule and report what changed.
+monitors:
+  - key: reveals
+    label: "Official reveals"
+    frequency: "6h"
+    query: >-
+      New officially revealed English cards for the Pokémon TCG expansion Mega Evolution—Flowing
+      Fists (set code FLO, ME07): the card name, card number, rarity, and where The Pokémon
+      Company or a Pokémon TCG news site showed it.
+  - key: japan
+    label: "Japan (Aura Seeker)"
+    frequency: "12h"
+    query: >-
+      Cards revealed for the Japanese Pokémon TCG set Aura Seeker (M7), the Japanese version of
+      the English set Flowing Fists: card names in English, Japanese card numbers, and rarities.
+  - key: leaks
+    label: "Leaks and rumors"
+    frequency: "6h"
+    query: >-
+      Leaks and rumors about the Pokémon TCG set Flowing Fists or Aura Seeker: leaked card images,
+      secret rare lists, pull rates, or product contents that The Pokémon Company has not confirmed.
+  - key: dates
+    label: "Dates and products"
+    frequency: "1d"
+    query: >-
+      Release date, prerelease dates, Pokémon TCG Live date, card count, and sealed products
+      (Elite Trainer Box, booster bundle, collections) for the Pokémon TCG set Flowing Fists.
+
+# Optional: your own card pictures. Easiest is a file in the images/ folder named after the
+# card (run `revealradar images` to see the names), e.g. images/mega-lucario-z-ex.png.
+# Or map a card name to a file path or an https:// image URL here:
+images: {}
+#  "Mega Lucario Z ex": images/lucario.png
+#  "Riolu": https://example.com/riolu.png
