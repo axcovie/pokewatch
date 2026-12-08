@@ -40,6 +40,14 @@ CREATE TABLE IF NOT EXISTS changes (
     subject_id TEXT, subject_name TEXT, before TEXT, after TEXT, fact_ids TEXT, at TEXT,
     digested_at TEXT, PRIMARY KEY (monitor_key, seq)
 );
+CREATE TABLE IF NOT EXISTS page_images (
+    page_url TEXT NOT NULL, img_url TEXT NOT NULL, alt TEXT, ctx_before TEXT, ctx_after TEXT,
+    PRIMARY KEY (page_url, img_url)
+);
+CREATE TABLE IF NOT EXISTS downloads (
+    img_url TEXT PRIMARY KEY, status TEXT NOT NULL, file TEXT, width INTEGER, height INTEGER,
+    error TEXT, at TEXT NOT NULL
+);
 """
 
 
@@ -196,4 +204,24 @@ class Store:
         self.db.executemany("UPDATE events SET digested_at=? WHERE id=?", [(ts, i) for i in event_ids])
         self.db.executemany("UPDATE changes SET digested_at=? WHERE monitor_key=? AND seq=?",
                             [(ts, k, s) for k, s in change_keys])
+        self.db.commit()
+
+    # card pictures -------------------------------------------------------------
+    def replace_page_images(self, page_url: str, rows: list[tuple[str, str, str, str]]) -> None:
+        self.db.execute("DELETE FROM page_images WHERE page_url=?", (page_url,))
+        self.db.executemany("INSERT OR IGNORE INTO page_images VALUES (?,?,?,?,?)",
+                            [(page_url, *r) for r in rows])
+        self.db.commit()
+
+    def page_images(self) -> list[dict]:
+        return self._rows("SELECT * FROM page_images ORDER BY page_url")
+
+    def download(self, img_url: str) -> dict | None:
+        rows = self._rows("SELECT * FROM downloads WHERE img_url=?", (img_url,))
+        return rows[0] if rows else None
+
+    def set_download(self, img_url: str, status: str, file: str | None = None, width: int | None = None,
+                     height: int | None = None, error: str | None = None) -> None:
+        self.db.execute("INSERT OR REPLACE INTO downloads VALUES (?,?,?,?,?,?,?)",
+                        (img_url, status, file, width, height, error, now_iso()))
         self.db.commit()

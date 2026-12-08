@@ -105,7 +105,7 @@ header .telem:hover{transform:translateY(-1px);box-shadow:0 4px 16px color-mix(i
 </dl></div></div></section>
 
 <footer>Card names and dates are collected automatically from official sites, news sites, card-list sites and community posts, and can be wrong. Open a card to see each source's exact words.
-Pictures are original illustrations made from each card's name unless an image was added for that card. Not affiliated with The Pokémon Company or Nintendo.</footer>
+Card pictures are found automatically on the source pages (open a card to see where from) or added by hand; cards without one show an original illustration. Not affiliated with The Pokémon Company or Nintendo.</footer>
 </div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <script>
@@ -139,7 +139,7 @@ function art(c,w=250,h=200){const r=rnd(hash(c.name));const [h1,h2]=HUES[c.level
  if(/ ex$/.test(c.name))s+=`<text x="${w-12}" y="${h-14}" text-anchor="end" font-size="15" font-weight="800" font-style="italic" fill="hsl(${hue} ${sat}% ${dark?80:25}%)" opacity=".8" font-family="-apple-system,Inter,sans-serif">ex</text>`;
  return s+"</svg>"}
 
-// Your own picture (images/ folder or config.yaml), shown whole on top of the pattern.
+// The card's picture (yours, or the best one found on a source page), shown whole on top of the pattern.
 function pic(c){return c.image?`<img class="pic" src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy" onerror="this.remove()">`:""}
 function decode(name){const out=[];if(/^Mega /.test(name))out.push(["Mega","a powered-up form"]);if(/ Z( |$)/.test(name))out.push(["Z","a new Mega form debuting in this set"]);
  if(/ ex$/.test(name))out.push(["ex","a stronger card, worth extra points"]);const base=name.replace(/^Mega /,"").replace(/ (Z|X|Y)?( ex)?$/,"").replace(/ ex$/,"");
@@ -197,7 +197,7 @@ function show(k){const c=D.cards.find(x=>x.key==k);if(!c)return;
  <div class="decode">${decode(c.name).map(([a,b])=>`<div><b>${esc(a)}</b>: ${esc(b)}</div>`).join("")}</div>
  <h3 style="margin-top:16px;font-size:16px">Where this comes from</h3>
  ${c.sources.map(s=>`<div class="src"><div><b>${esc(s.domain)}</b> <span class="m">· ${esc(TIER[s.tier]||s.tier)}</span> · <a href="${esc(s.url)}" target="_blank" rel="noopener">open page ↗</a></div>${s.quote?`<div class="q">“${esc(s.quote)}”</div>`:""}</div>`).join("")}
- ${c.image?"":`<p class="m" style="color:var(--muted);font-size:12.5px;margin-top:14px">The picture is an original illustration, not the card's art. Open a source to see the real card.</p>`}</div>`;
+ ${c.image_from?`<p class="m" style="color:var(--muted);font-size:12.5px;margin-top:14px">Picture found automatically on <a href="${esc(c.image_from.url)}" target="_blank" rel="noopener">${esc(c.image_from.domain)}</a>. It may be wrong; add your own in the images/ folder to replace it.</p>`:c.image?"":`<p class="m" style="color:var(--muted);font-size:12.5px;margin-top:14px">The picture is an original illustration, not the card's art. Open a source to see the real card.</p>`}</div>`;
  $("#modal").classList.add("on")}
 $("#modal").onclick=e=>{if(e.target.id=="modal")$("#modal").classList.remove("on")};document.addEventListener("keydown",e=>{if(e.key=="Escape")$("#modal").classList.remove("on")});
 sync();

@@ -9,7 +9,7 @@ from pathlib import Path
 
 import yaml
 
-from . import agents, extract, llm, report, telem_api, tracker
+from . import agents, extract, images, llm, report, telem_api, tracker
 from .store import Store, now_iso
 
 
@@ -73,15 +73,33 @@ def cmd_dashboard(a, store, client, cfg):
     print(f"  Dashboard written: {path.resolve()}")
 
 
+def cmd_pictures(a, store, client, cfg):
+    """Save the best picture found for each card that has none of yours."""
+    if not cfg.get("auto_images", True):
+        print("  Off (auto_images: false in config.yaml).")
+        return
+    sc = images.scan_pages(store)
+    if sc["pages"] or sc["failed"]:
+        print(f"  looked at {sc['pages']} pages ({sc['pictures']} pictures)"
+              + (f", {sc['failed']} pages wouldn't load" if sc["failed"] else ""))
+    cs = tracker.cards(store)
+    s = images.save(store, cs, cfg, a.images, have=report.own_images(cs, cfg, a.images))
+    print(f"  {s['saved']} new pictures saved, {s['kept']} kept, {s['rejected']} rejected (not a card), "
+          f"{s['no_match']} cards with no picture found yet")
+
+
 def cmd_images(a, store, client, cfg):
     """List the file name each card's picture should have."""
     folder = Path(a.images)
     have = {report.slug(f.stem) for f in folder.iterdir()} if folder.is_dir() else set()
     mapped = {report.slug(k) for k in (cfg.get("images") or {})}
     print(f"Put pictures in {folder.resolve()}/ named like this (.png, .jpg or .webp):\n")
-    for c in tracker.cards(store):
+    cs = tracker.cards(store)
+    found = images.chosen(store, cs, cfg) if cfg.get("auto_images", True) else {}
+    for c in cs:
         s = report.slug(c["name"])
-        mark = "✓ has a picture" if s in have or s in mapped else ""
+        mark = ("✓ has a picture" if s in have or s in mapped
+                else f"found automatically ({found[c['key']]['domain']})" if c["key"] in found else "")
         print(f"  {s:<28}{c['name']:<26}{mark}")
     print("\nThen run `revealradar dashboard`.")
 
@@ -90,7 +108,8 @@ def cmd_run(a, store, client, cfg):
     import traceback
     failed = []
     steps = [("monitor agents", cmd_changes), ("search", cmd_sweep), ("read pages", cmd_read),
-             ("statuses", cmd_reconcile), ("digest", cmd_digest), ("dashboard", cmd_dashboard)]
+             ("statuses", cmd_reconcile), ("card pictures", cmd_pictures), ("digest", cmd_digest),
+             ("dashboard", cmd_dashboard)]
     for i, (label, step) in enumerate(steps, 1):
         t = time.time()
         print(f"[{i}/{len(steps)}] {label}...", flush=True)
@@ -193,6 +212,8 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("cards", help="print every card and date with its status")
     im = sub.add_parser("images", help="show what to name each card's picture")
     im.add_argument("--images", default="images")
+    pc = sub.add_parser("pictures", help="download the best picture found for each card")
+    pc.add_argument("--images", default="images")
     st = sub.add_parser("status", help="pages, claims, and monitors")
     st.add_argument("--remote", action="store_true")
     ap = sub.add_parser("add-page", help="read another page on every run")
@@ -207,7 +228,7 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
-OFFLINE = {"reconcile", "digest", "dashboard", "cards", "add-page", "forget", "images"}
+OFFLINE = {"reconcile", "digest", "dashboard", "cards", "add-page", "forget", "images", "pictures"}
 
 
 def main(argv=None, client=None) -> int:
@@ -223,7 +244,7 @@ def main(argv=None, client=None) -> int:
             return 2
     handler = {"setup": cmd_setup, "changes": cmd_changes, "sweep": cmd_sweep, "read": cmd_read,
                "reconcile": cmd_reconcile, "digest": cmd_digest, "dashboard": cmd_dashboard, "run": cmd_run,
-               "cards": cmd_cards, "images": cmd_images, "status": cmd_status, "add-page": cmd_add_page, "forget": cmd_forget,
+               "cards": cmd_cards, "images": cmd_images, "pictures": cmd_pictures, "status": cmd_status, "add-page": cmd_add_page, "forget": cmd_forget,
                "verify": cmd_verify, "teardown": cmd_teardown}[a.cmd]
     try:
         handler(a, store, client, cfg)

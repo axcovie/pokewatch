@@ -31,7 +31,12 @@ STOP = {"pokemon", "pokémon", "the", "tcg", "mega", "evolution", "flowing", "fi
         "stage", "basic", "ability", "attack", "weakness", "resistance", "retreat", "this", "that", "aura",
         "seeker", "collection", "premium", "league", "battle", "deck", "build", "home", "sets", "series",
         "other", "regular", "every", "each", "any", "all", "more", "some", "first", "last", "two", "three",
-        "four", "five", "single", "multiple", "big", "best", "top", "chase"}
+        "four", "five", "single", "multiple", "big", "best", "top", "chase", "list", "leak", "leaks", "leaked",
+        "reveal", "reveals", "revealed", "spoiler", "spoilers", "update", "updated", "news", "complete", "upcoming"}
+
+# One word of a card name: "Lucario", "Ho-Oh", "Porygon-Z", "Mr.", "Farfetch'd", "Nidoran♀", "Porygon2",
+# or the "Z"/"X"/"Y" of a Mega form. Rules out shouting ("LEAKS"), emoji, numbers and cut-off words ("Throh…").
+_NAME_WORD = re.compile(r"^(?:[A-Z][a-zé'’.♀♂]*(?:-[A-Za-z][a-z]*)*\d?|[ZXY])$")
 
 _MONTHS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct",
                                          "nov", "dec"], 1)}
@@ -126,11 +131,26 @@ def _quote(text: str, a: int, b: int, width: int = 110) -> str:
 
 
 def _good_name(name: str) -> bool:
-    words = name.replace("'s", "").split()
-    if not words or norm(words[0]) in STOP and words[0] != "Mega":
+    """Looks like a card's name: a few capitalised words, nothing that only a headline would say."""
+    words = name.replace("'s", "").replace("’s", "").split()
+    if not words or len(words) > 5 or norm(words[0]) in STOP and words[0] != "Mega":
+        return False
+    if not all(_NAME_WORD.match(w) for w in words):
         return False
     core = [w for w in words if w not in ("Mega", "Shiny", "Team", "Rocket's", "Z", "X", "Y")]
     return bool(core) and all(norm(w) not in STOP for w in core) and len(name) <= 40
+
+
+def clean_name(name: str) -> tuple[str | None, str | None]:
+    """A card name as a monitor agent or a list wrote it -> (name, card number), or (None, None)
+    if it isn't a card's name. "Bellsprout - 001/078" -> ("Bellsprout", "001/078")."""
+    n = re.sub(r"\s+", " ", name or "").strip()
+    num = None
+    m = re.search(r"\s*[-–—#(]\s*#?(\d{1,3}/\d{2,3})\)?$", n)
+    if m:
+        n, num = n[:m.start()].strip(), m.group(1)
+    base = n[:-3] if n.endswith(" ex") else n
+    return (n, num) if _good_name(base) else (None, None)
 
 
 def _near(rx: re.Pattern, text: str, a: int, b: int, width: int) -> bool:

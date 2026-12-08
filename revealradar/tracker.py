@@ -18,7 +18,7 @@ import re
 from collections import Counter
 
 from . import extract as X
-from . import llm, telem_api
+from . import images, llm, telem_api
 
 
 def canonical_card(name: str) -> str:
@@ -31,7 +31,16 @@ def canonical_card(name: str) -> str:
     return n
 
 
+def alias(name: str, cfg: dict) -> str:
+    """config.yaml `card_aliases`: a misspelled card name -> the right one."""
+    fix = {X.card_key(k): v for k, v in (cfg.get("card_aliases") or {}).items()}
+    return canonical_card(fix.get(X.card_key(name), name))
+
+
 def _claim(store, cfg, *, kind, key, value, display, url, cue, quote, via, jp=None, en=None) -> bool:
+    if kind == "card":
+        display = alias(display, cfg)
+        key = value = X.card_key(display)
     tier = X.tier_for(url, cfg)
     return store.add_claim({"kind": kind, "key": key, "value": value, "display": display, "url": url,
                             "domain": X.domain(url), "tier": tier, "cue": cue, "level": X.level(tier, cue),
@@ -97,6 +106,7 @@ def _title(content: str) -> str | None:
 def read(store, client, cfg: dict, use_llm: bool | None = None, model: str | None = None) -> dict:
     for u in cfg.get("pages") or []:
         store.add_page(u, X.tier_for(u, cfg), "config")
+    pics = cfg.get("auto_images", True)
     pages = [p for p in store.pages() if p["origin"] == "config" or not p["last_ok"]]
     stats = {"read": 0, "failed": 0, "unchanged": 0, "claims": 0, "llm_pages": 0}
     if not pages:
@@ -117,6 +127,8 @@ def read(store, client, cfg: dict, use_llm: bool | None = None, model: str | Non
         if h == p["last_hash"]:
             store.page_read(p["url"], True, r.get("provider"), h)
             stats["unchanged"] += 1
+            if pics:
+                _pictures(store, p["url"], content)
             continue
         about = p["origin"] == "config" or X.about_set(content, cfg, head=6000)
         if not about:
@@ -125,6 +137,8 @@ def read(store, client, cfg: dict, use_llm: bool | None = None, model: str | Non
             continue
         title = _title(content)
         store.page_read(p["url"], True, r.get("provider"), h, title=title)
+        if pics:
+            _pictures(store, p["url"], content)
         stats["read"] += 1
         # A page that is about this set (a card list, or its title names the set) counts as a whole;
         # on any other page (a homepage, a calendar) a card or date counts only next to the set's name.
@@ -144,11 +158,35 @@ def read(store, client, cfg: dict, use_llm: bool | None = None, model: str | Non
     return stats
 
 
+def _pictures(store, url: str, content: str) -> None:
+    # Only when the markdown has pictures; otherwise the pictures step reads the page's HTML.
+    n = images.collect(store, url, content) if images.IMG_MD.search(content) or "<img" in content else 0
+    if n:
+        store.set_meta(f"pictures:{url}", str(n))
+
+
 def recheck(store, cfg: dict) -> int:
     """Re-apply today's rules to claims saved by older ones, using each claim's saved words.
     Drops claims the rules no longer make (another product's cards, misread dates)."""
     pages = {p["url"]: p for p in store.pages()}
     dropped = 0
+    # Monitor findings saved before names were checked: "Bellsprout - 001/078" becomes Bellsprout,
+    # and headlines like "FULL LIST OF LEAKS" go. Misspellings in card_aliases join the right card.
+    for c in store.claims("card"):
+        if (c["via"] or "").startswith("monitor:"):
+            name, num = X.clean_name(c["display"] or "")
+        else:
+            name, num = c["display"], None
+        if name and alias(name, cfg) == c["display"]:
+            continue
+        store.delete_claims("id=?", (c["id"],))
+        dropped += 1
+        if name:
+            nm = canonical_card(name)
+            k = X.card_key(nm)
+            _claim(store, cfg, kind="card", key=k, value=k, display=nm, url=c["url"], cue=c["cue"],
+                   quote=c["quote"], via=c["via"], jp=c["jp_number"] or (num if c["via"] == "monitor:japan" else None),
+                   en=c["en_number"])
     for c in store.claims():
         if not (c["via"] == "page" or (c["via"] or "").startswith("search:")) or not c["quote"]:
             continue
@@ -158,7 +196,7 @@ def recheck(store, cfg: dict) -> int:
         else:
             about = X.about_set(c["quote"][:120], cfg)
         if c["kind"] == "card":
-            got = {X.card_key(canonical_card(x["name"])) for x in X.extract_cards(c["quote"], cfg, about)}
+            got = {X.card_key(alias(x["name"], cfg)) for x in X.extract_cards(c["quote"], cfg, about)}
             keep = c["key"] in got
         else:
             got = {(x["key"], x["value"]) for x in X.extract_facts(c["quote"], cfg, about)}
@@ -189,16 +227,20 @@ def ingest(store, cfg: dict) -> int:
             cue = MONITOR_CUE.get(m["key"])
             via = f"monitor:{m['key']}"
             if c["kind"] == "entity_added" and after.get("status") == "qualified" and c["subject_name"]:
-                name = c["subject_name"].strip()
+                # Agents also report posts and articles ("leak_report", "set"); only cards name a card.
+                if after.get("kind") not in (None, "card"):
+                    continue
+                name, num = X.clean_name(c["subject_name"])
+                if not name:
+                    continue
                 got = claims_from_text(store, cfg, f"{name}\n{after.get('quote') or ''}", url, via, about=True,
                                        cue_override=cue)
                 # An agent watching card reveals names its entities after the card.
-                if not got and m["key"] in ("reveals", "japan", "leaks") and X._good_name(name.replace(" ex", "")) \
-                        and len(name) <= 30:
+                if not got and m["key"] in ("reveals", "japan", "leaks") and len(name) <= 30:
                     nm = canonical_card(name)
                     k = X.card_key(nm)
                     got = _claim(store, cfg, kind="card", key=k, value=k, display=nm, url=url, cue=cue,
-                                 quote=None, via=via)
+                                 quote=None, via=via, jp=num if m["key"] == "japan" else None)
                 n += got
             elif c["kind"] in ("fact_added", "value_changed") and after.get("quote"):
                 n += claims_from_text(store, cfg, after["quote"], url, via, about=True, cue_override=cue)

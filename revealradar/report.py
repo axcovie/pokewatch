@@ -7,7 +7,7 @@ import shutil
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from . import extract, tracker
+from . import extract, images, tracker
 from .extract import FACT_LABELS, LEVEL_LABELS
 from .fmt import change_url, describe
 from .page import TEMPLATE
@@ -96,11 +96,29 @@ def slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", extract.norm(name)).strip("-")
 
 
-def attach_images(cards: list[dict], cfg: dict, out: Path, image_dir: str | Path = "images") -> int:
-    """Give cards your own pictures. Two ways, both optional:
+def own_images(cards: list[dict], cfg: dict, image_dir: str | Path = "images") -> set[str]:
+    """Slugs of the cards that have a picture you added (images/ folder or config.yaml)."""
+    folder = Path(image_dir)
+    have = {slug(k) for k in (cfg.get("images") or {})}
+    if folder.is_dir():
+        have |= {slug(f.stem) for f in folder.iterdir() if f.suffix.lower() in IMAGE_TYPES}
+    import difflib
+    names = [slug(c["name"]) for c in cards]
+    for k in list(have - set(names)):
+        close = difflib.get_close_matches(k, [n for n in names if n not in have], n=1, cutoff=0.86)
+        if close:
+            have.add(close[0])
+    return have
+
+
+def attach_images(cards: list[dict], cfg: dict, out: Path, image_dir: str | Path = "images",
+                  auto: dict[str, dict] | None = None) -> int:
+    """Give cards pictures. Yours first, two ways, both optional:
     1. a file in images/ named after the card: images/mega-lucario-z-ex.png
     2. config.yaml `images:` mapping a card name to a file path or an https:// URL.
+    Then, for the rest, the best picture found on the pages read (`auto`, from images.chosen).
     Files are copied next to the dashboard so the page works on its own."""
+    auto = auto or {}
     mapping = {slug(k): v for k, v in (cfg.get("images") or {}).items()}
     folder = Path(image_dir)
     files = {}
@@ -125,6 +143,10 @@ def attach_images(cards: list[dict], cfg: dict, out: Path, image_dir: str | Path
     for c in cards:
         key = slug(c["name"])
         src = mapping.get(key) or files.get(key)
+        found = None
+        if not src and c["key"] in auto:
+            found = auto[c["key"]]
+            src = found["file"]
         if not src:
             continue
         if isinstance(src, str) and src.startswith(("http://", "https://")):
@@ -135,9 +157,14 @@ def attach_images(cards: list[dict], cfg: dict, out: Path, image_dir: str | Path
                 print(f"  ! image for {c['name']} not found: {f}")
                 continue
             dest = out / "images" / f"{key}{f.suffix.lower()}"
+            for old in (out / "images").glob(f"{key}.*"):
+                if old.resolve() != dest.resolve() and old.resolve() != f.resolve():
+                    old.unlink()
             if f.resolve() != dest.resolve():
                 shutil.copyfile(f, dest)
             c["image"] = f"images/{dest.name}"
+        if found:
+            c["image_from"] = {"domain": found["domain"], "url": found["page_url"]}
         n += 1
     return n
 
@@ -148,7 +175,8 @@ def dashboard(store, cfg: dict, out_dir: str | Path = "dashboard", sample: bool 
     data["sample"] = sample
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    data["images_used"] = attach_images(data["cards"], cfg, out, image_dir)
+    auto = images.chosen(store, data["cards"], cfg) if cfg.get("auto_images", True) else {}
+    data["images_used"] = attach_images(data["cards"], cfg, out, image_dir, auto)
     (out / "index.html").write_text(TEMPLATE.replace("__DATA__", json.dumps(data).replace("</", "<\\/")),
                                     encoding="utf-8")
     return out / "index.html"
