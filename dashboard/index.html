@@ -65,10 +65,12 @@ section{margin:0 0 30px}.sh{display:flex;align-items:baseline;gap:12px;margin-bo
 .gloss{padding:6px 20px 14px}.gloss dt{font-weight:650;margin-top:12px}.gloss dd{margin:2px 0 0;color:var(--ink2);font-size:14px}
 .empty{padding:26px;color:var(--muted);text-align:center}
 footer{color:var(--muted);font-size:12.5px;padding:10px 0 40px;line-height:1.6}
-.built{margin-top:10px}.built a{color:var(--ink2);font-weight:600;text-decoration:none}.built a:hover{color:var(--accent);text-decoration:underline}
+header .telem{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#fff;font-size:13px;font-weight:650;text-decoration:none;border-radius:999px;padding:6px 14px;box-shadow:0 2px 10px color-mix(in srgb,var(--accent) 35%,transparent);transition:transform .15s,box-shadow .15s}
+header .telem:hover{transform:translateY(-1px);box-shadow:0 4px 16px color-mix(in srgb,var(--accent) 50%,transparent)}header .telem b{font-weight:800}
+@media(max-width:600px){header{flex-wrap:wrap}}
 @media(max-width:900px){.hero{grid-template-columns:1fr}.ladder{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.hero h1{font-size:32px}}
 </style></head><body><div class="wrap">
-<header><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ff6b4a%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c2255c%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M8%2032%20C%2018%2016%2C%2046%2016%2C%2056%2032%20C%2046%2048%2C%2018%2048%2C%208%2032%20Z%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2211%22%20fill%3D%22%23c2255c%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%224.5%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M32%2032%20L%2040%2024%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E" width="30" height="30" alt="" style="border-radius:8px"><span class="brand">PokeWatch</span><span id="sample"></span><span class="sp"><span id="updated"></span><button id="theme">Dark mode</button></span></header>
+<header><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ff6b4a%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c2255c%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M8%2032%20C%2018%2016%2C%2046%2016%2C%2056%2032%20C%2046%2048%2C%2018%2048%2C%208%2032%20Z%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2211%22%20fill%3D%22%23c2255c%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%224.5%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M32%2032%20L%2040%2024%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E" width="30" height="30" alt="" style="border-radius:8px"><span class="brand">PokeWatch</span><a class="telem" href="https://telem.ai" target="_blank" rel="noopener">Built with <b>Telem</b> <span aria-hidden="true">↗</span></a><span id="sample"></span><span class="sp"><span id="updated"></span><button id="theme">Dark mode</button></span></header>
 
 <div class="hero"><svg class="deco" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="var(--accent)" stroke-width="2" opacity=".35"><circle cx="100" cy="100" r="30"/><circle cx="100" cy="100" r="55"/><circle cx="100" cy="100" r="80"/></g><path d="M100 100 L170 60" stroke="var(--accent)" stroke-width="3" opacity=".5"/></svg>
 <div><div class="kicker">Pokémon trading cards · next set</div><h1 id="title"></h1>
@@ -97,8 +99,7 @@ footer{color:var(--muted);font-size:12.5px;padding:10px 0 40px;line-height:1.6}
 </dl></div></div></section>
 
 <footer>Card names and dates are collected automatically from official sites, news sites, card-list sites and community posts, and can be wrong. Open a card to see each source's exact words.
-Pictures are original illustrations made from each card's name unless an image was added for that card. Not affiliated with The Pokémon Company or Nintendo.
-<div class="built">Built with <a href="https://telem.ai" target="_blank" rel="noopener">Telem</a></div></footer>
+Pictures are original illustrations made from each card's name unless an image was added for that card. Not affiliated with The Pokémon Company or Nintendo.</footer>
 </div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <script>
