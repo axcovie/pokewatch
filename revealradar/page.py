@@ -71,10 +71,12 @@ section{margin:0 0 30px}.sh{display:flex;align-items:baseline;gap:12px;margin-bo
 .gloss{padding:6px 20px 14px}.gloss dt{font-weight:650;margin-top:12px}.gloss dd{margin:2px 0 0;color:var(--ink2);font-size:14px}
 .empty{padding:26px;color:var(--muted);text-align:center}
 footer{color:var(--muted);font-size:12.5px;padding:10px 0 40px;line-height:1.6}
-.built{margin-top:10px}.built a{color:var(--ink2);font-weight:600;text-decoration:none}.built a:hover{color:var(--accent);text-decoration:underline}
+header .telem{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#fff;font-size:13px;font-weight:650;text-decoration:none;border-radius:999px;padding:6px 14px;box-shadow:0 2px 10px color-mix(in srgb,var(--accent) 35%,transparent);transition:transform .15s,box-shadow .15s}
+header .telem:hover{transform:translateY(-1px);box-shadow:0 4px 16px color-mix(in srgb,var(--accent) 50%,transparent)}header .telem b{font-weight:800}
+@media(max-width:600px){header{flex-wrap:wrap}}
 @media(max-width:900px){.hero{grid-template-columns:1fr}.ladder{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.hero h1{font-size:32px}}
 </style></head><body><div class="wrap">
-<header><img src="__FAVICON__" width="30" height="30" alt="" style="border-radius:8px"><span class="brand">PokeWatch</span><span id="sample"></span><span class="sp"><span id="updated"></span><button id="theme">Dark mode</button></span></header>
+<header><img src="__FAVICON__" width="30" height="30" alt="" style="border-radius:8px"><span class="brand">PokeWatch</span><a class="telem" href="https://telem.ai" target="_blank" rel="noopener">Built with <b>Telem</b> <span aria-hidden="true">↗</span></a><span id="sample"></span><span class="sp"><span id="updated"></span><button id="theme">Dark mode</button></span></header>
 
 <div class="hero"><svg class="deco" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="var(--accent)" stroke-width="2" opacity=".35"><circle cx="100" cy="100" r="30"/><circle cx="100" cy="100" r="55"/><circle cx="100" cy="100" r="80"/></g><path d="M100 100 L170 60" stroke="var(--accent)" stroke-width="3" opacity=".5"/></svg>
 <div><div class="kicker">Pokémon trading cards · next set</div><h1 id="title"></h1>
@@ -103,8 +105,7 @@ footer{color:var(--muted);font-size:12.5px;padding:10px 0 40px;line-height:1.6}
 </dl></div></div></section>
 
 <footer>Card names and dates are collected automatically from official sites, news sites, card-list sites and community posts, and can be wrong. Open a card to see each source's exact words.
-Pictures are original illustrations made from each card's name unless an image was added for that card. Not affiliated with The Pokémon Company or Nintendo.
-<div class="built">Built with <a href="https://telem.ai" target="_blank" rel="noopener">Telem</a></div></footer>
+Pictures are original illustrations made from each card's name unless an image was added for that card. Not affiliated with The Pokémon Company or Nintendo.</footer>
 </div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <script>
