@@ -71,6 +71,7 @@ section{margin:0 0 30px}.sh{display:flex;align-items:baseline;gap:12px;margin-bo
 .gloss{padding:6px 20px 14px}.gloss dt{font-weight:650;margin-top:12px}.gloss dd{margin:2px 0 0;color:var(--ink2);font-size:14px}
 .empty{padding:26px;color:var(--muted);text-align:center}
 footer{color:var(--muted);font-size:12.5px;padding:10px 0 40px;line-height:1.6}
+.built{margin-top:10px}.built a{color:var(--ink2);font-weight:600;text-decoration:none}.built a:hover{color:var(--accent);text-decoration:underline}
 @media(max-width:900px){.hero{grid-template-columns:1fr}.ladder{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.hero h1{font-size:32px}}
 </style></head><body><div class="wrap">
 <header><img src="__FAVICON__" width="30" height="30" alt="" style="border-radius:8px"><span class="brand">PokeWatch</span><span id="sample"></span><span class="sp"><span id="updated"></span><button id="theme">Dark mode</button></span></header>
@@ -102,7 +103,8 @@ footer{color:var(--muted);font-size:12.5px;padding:10px 0 40px;line-height:1.6}
 </dl></div></div></section>
 
 <footer>Card names and dates are collected automatically from official sites, news sites, card-list sites and community posts, and can be wrong. Open a card to see each source's exact words.
-Pictures are original illustrations made from each card's name unless an image was added for that card. Not affiliated with The Pokémon Company or Nintendo.</footer>
+Pictures are original illustrations made from each card's name unless an image was added for that card. Not affiliated with The Pokémon Company or Nintendo.
+<div class="built">Built with <a href="https://telem.ai" target="_blank" rel="noopener">Telem</a></div></footer>
 </div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <script>
