@@ -89,6 +89,15 @@ monitors:
       Release date, prerelease dates, Pokémon TCG Live date, card count, and sealed products
       (Elite Trainer Box, booster bundle, collections) for the Pokémon TCG set Flowing Fists.
 
+# Misspelled card names seen on source pages -> the right name. The misspelling's sources
+# are added to the right card, and it stops showing up as a card of its own.
+card_aliases:
+  "Mega Lucaro ex": "Mega Lucario ex"
+
+# Card pictures: each run looks at the pictures on the pages it reads and saves the best match
+# for every card (into images/auto/). Pictures you add yourself always win. Set false to turn off.
+auto_images: true
+
 # Optional: your own card pictures. Easiest is a file in the images/ folder named after the
 # card (run `revealradar images` to see the names), e.g. images/mega-lucario-z-ex.png.
 # Or map a card name to a file path or an https:// image URL here:

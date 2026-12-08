@@ -71,7 +71,20 @@ and a handful of page reads in batches of 5.
 | `forget DOMAIN` | Drops every claim from a site that turns out to be junk |
 | `status [--remote]` | Pages with errors, claim counts, monitors |
 | `verify MONITOR FACT_ID confirmed\|refuted` | Tells an agent whether a finding was right |
+| `pictures` | Downloads the best picture found for each card (also part of `run`) |
 | `teardown` | Deletes the monitors |
+
+## Card pictures found automatically
+
+Every page the tracker reads is also checked for pictures. A picture counts for a card when its
+alt text or file name names the card, or the card's name sits right next to it (a card list's
+caption). Logos, booster packs, boxes and banners score low; official sites and card-list sites
+score higher. The best match is downloaded and kept only if it is card-shaped (portrait, about
+5:7, at least 180 pixels wide); otherwise the next best is tried. Saved pictures go in
+`images/auto/`, and the card's page on the dashboard says which site the picture came from.
+
+A picture you add yourself (below) always wins. If an automatic one is wrong, add your own, or
+set `auto_images: false` in `config.yaml` to turn the feature off.
 
 ## Your own card pictures
 
