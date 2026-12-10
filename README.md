@@ -1,6 +1,6 @@
 # PokeWatch
 
-The command is `revealradar` (the `pokewatch` command belongs to the restock tracker).
+Built with Telem API [https://telem.ai](https://telem.ai)
 
 What's actually official about the next Pokémon TCG set, what's only reported, and what's
 still a leak, with the source for every card and date.
